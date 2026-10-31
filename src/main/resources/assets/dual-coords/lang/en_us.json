@@ -1,6 +1,7 @@
 {
   "key.category.dual-coords.main": "Dual Coords",
   "key.dual-coords.send_coords": "Send coordinates to chat",
+  "key.dual-coords.open_menu": "Open coordinates menu",
   "dual-coords.dim.overworld": "Overworld",
   "dual-coords.dim.nether": "Nether",
   "dual-coords.dim.end": "The End",
@@ -15,5 +16,16 @@
   "dual-coords.btn.copy": "[Copy]",
   "dual-coords.hover.save": "Click to save this location\n(you can edit the name before pressing Enter)",
   "dual-coords.hover.copy": "Click to copy \"%s\" to clipboard",
-  "dual-coords.default_name": "Location %s"
+  "dual-coords.default_name": "Location %s",
+  "dual-coords.screen.title": "Dual Coords",
+  "dual-coords.screen.search": "Search by name...",
+  "dual-coords.screen.no_world": "Join a world to see your saved locations",
+  "dual-coords.screen.empty": "No saved locations yet — press J and click [Save]",
+  "dual-coords.screen.no_results": "No results for \"%s\"",
+  "dual-coords.screen.copy": "Copy",
+  "dual-coords.screen.copied": "Copied: %s",
+  "dual-coords.screen.close": "Close",
+  "dual-coords.sort.distance": "Sort: Distance",
+  "dual-coords.sort.name": "Sort: Name",
+  "dual-coords.sort.newest": "Sort: Newest"
 }

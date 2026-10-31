@@ -11,14 +11,15 @@ public final class KeyBinds {
             Identifier.fromNamespaceAndPath(DualCoords.MOD_ID, "main"));
 
     public static KeyMapping sendCoords;
+    public static KeyMapping openMenu;
 
     private KeyBinds() {}
 
     public static void register() {
-        // 26.3+: SDL3 -> se usan constantes de InputConstants (scancodes), ya no GLFW
+        // 26.3+: SDL3 -> constantes de InputConstants (scancodes), ya no GLFW
         sendCoords = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.dual-coords.send_coords",
-                InputConstants.KEY_J,
-                CATEGORY));
+                "key.dual-coords.send_coords", InputConstants.KEY_J, CATEGORY));
+        openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.dual-coords.open_menu", InputConstants.KEY_K, CATEGORY));
     }
 }

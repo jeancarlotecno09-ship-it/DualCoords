@@ -1,6 +1,7 @@
 {
   "key.category.dual-coords.main": "Dual Coords",
   "key.dual-coords.send_coords": "Enviar coordenadas al chat",
+  "key.dual-coords.open_menu": "Abrir menú de coordenadas",
   "dual-coords.dim.overworld": "Overworld",
   "dual-coords.dim.nether": "Nether",
   "dual-coords.dim.end": "El End",
@@ -15,5 +16,16 @@
   "dual-coords.btn.copy": "[Copiar]",
   "dual-coords.hover.save": "Clic para guardar esta ubicación\n(puedes editar el nombre antes de dar Enter)",
   "dual-coords.hover.copy": "Clic para copiar \"%s\" al portapapeles",
-  "dual-coords.default_name": "Ubicación %s"
+  "dual-coords.default_name": "Ubicación %s",
+  "dual-coords.screen.title": "Dual Coords",
+  "dual-coords.screen.search": "Buscar por nombre...",
+  "dual-coords.screen.no_world": "Entra a un mundo para ver tus ubicaciones guardadas",
+  "dual-coords.screen.empty": "Aún no hay ubicaciones — presiona J y haz clic en [Guardar]",
+  "dual-coords.screen.no_results": "Sin resultados para \"%s\"",
+  "dual-coords.screen.copy": "Copiar",
+  "dual-coords.screen.copied": "Copiado: %s",
+  "dual-coords.screen.close": "Cerrar",
+  "dual-coords.sort.distance": "Orden: Distancia",
+  "dual-coords.sort.name": "Orden: Nombre",
+  "dual-coords.sort.newest": "Orden: Recientes"
 }

@@ -19,6 +19,9 @@
     ],
     "client": [
       "com.jeancarlo.dualcoords.client.DualCoordsClient"
+    ],
+    "modmenu": [
+      "com.jeancarlo.dualcoords.client.compat.ModMenuIntegration"
     ]
   },
   "depends": {
