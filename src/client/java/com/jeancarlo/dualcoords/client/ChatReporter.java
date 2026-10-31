@@ -80,7 +80,7 @@ public final class ChatReporter {
     }
 
     /** "Ubicación N" que no choque con un nombre existente. */
-    private static String nextDefaultName() {
+    public static String nextDefaultName() {
         int n = CoordStore.all().size() + 1;
         String name;
         do {

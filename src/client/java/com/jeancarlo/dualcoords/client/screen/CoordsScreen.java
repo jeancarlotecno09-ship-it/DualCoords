@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -37,14 +38,21 @@ public class CoordsScreen extends Screen {
     private static Sort sort = Sort.DISTANCE;
 
     private static final int TOP = 46;
-    private static final int BOTTOM_MARGIN = 38;
+    private static final int BOTTOM_MARGIN = 62;
     private static final int ROW_HEIGHT = 26;
+    private static final int CONFIRM_TICKS = 60; // ~3 s
 
     private final Screen parent;
     private String query = "";
     private EditBox search;
     private CoordList list;
+
+    private Button newButton;
+    private Button editButton;
+    private Button deleteButton;
     private Button copyButton;
+
+    private int deleteConfirmTicks;
     private Component status;
     private int statusTicks;
 
@@ -71,28 +79,47 @@ public class CoordsScreen extends Screen {
         list = new CoordList(this.minecraft, this.width, this.height - TOP - BOTTOM_MARGIN, TOP, ROW_HEIGHT);
         addRenderableWidget(list);
 
-        // --- Botones inferiores ---
-        int y = this.height - 28;
+        // --- Botones: fila 1 (CRUD) ---
         int x0 = this.width / 2 - 154;
+        int y1 = this.height - 52;
+        int y2 = this.height - 28;
 
+        newButton = addRenderableWidget(Button.builder(
+                        Component.translatable("dual-coords.screen.new"), b -> openCreate())
+                .bounds(x0, y1, 100, 20).build());
+
+        editButton = addRenderableWidget(Button.builder(
+                        Component.translatable("dual-coords.screen.edit"), b -> editSelected())
+                .bounds(x0 + 104, y1, 100, 20).build());
+
+        deleteButton = addRenderableWidget(Button.builder(
+                        Component.translatable("dual-coords.screen.delete"), b -> deleteSelected())
+                .bounds(x0 + 208, y1, 100, 20).build());
+
+        // --- Botones: fila 2 ---
         copyButton = addRenderableWidget(Button.builder(
                         Component.translatable("dual-coords.screen.copy"), b -> copySelected())
-                .bounds(x0, y, 100, 20).build());
+                .bounds(x0, y2, 100, 20).build());
 
         addRenderableWidget(Button.builder(sort.label(), b -> {
                     sort = sort.next();
                     b.setMessage(sort.label());
                     refresh();
                 })
-                .bounds(x0 + 104, y, 100, 20).build());
+                .bounds(x0 + 104, y2, 100, 20).build());
 
         addRenderableWidget(Button.builder(
                         Component.translatable("dual-coords.screen.close"), b -> onClose())
-                .bounds(x0 + 208, y, 100, 20).build());
+                .bounds(x0 + 208, y2, 100, 20).build());
 
+        deleteConfirmTicks = 0;
         setInitialFocus(search);
         refresh();
     }
+
+    // ------------------------------------------------------------------
+    // Datos
+    // ------------------------------------------------------------------
 
     private void refresh() {
         if (list == null) return;
@@ -117,8 +144,56 @@ public class CoordsScreen extends Screen {
     }
 
     private void updateButtons() {
-        if (copyButton != null && list != null) {
-            copyButton.active = list.getSelected() != null;
+        if (list == null || newButton == null) return;
+        boolean selected = list.getSelected() != null;
+        newButton.active = CoordStore.isLoaded();
+        editButton.active = selected;
+        deleteButton.active = selected;
+        copyButton.active = selected;
+    }
+
+    // ------------------------------------------------------------------
+    // Acciones
+    // ------------------------------------------------------------------
+
+    private void openCreate() {
+        if (!CoordStore.isLoaded()) return;
+        this.minecraft.setScreenAndShow(EditCoordScreen.create(this));
+    }
+
+    private void openEdit(CoordEntry entry) {
+        this.minecraft.setScreenAndShow(EditCoordScreen.edit(this, entry));
+    }
+
+    private void editSelected() {
+        CoordRow row = list.getSelected();
+        if (row != null) openEdit(row.entry);
+    }
+
+    private void deleteSelected() {
+        CoordRow row = list.getSelected();
+        if (row == null) return;
+
+        // Primer clic: armar confirmación
+        if (deleteConfirmTicks <= 0) {
+            deleteConfirmTicks = CONFIRM_TICKS;
+            deleteButton.setMessage(Component.translatable("dual-coords.screen.delete_confirm")
+                    .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+            return;
+        }
+
+        // Segundo clic: borrar
+        String name = row.entry.name;
+        CoordStore.remove(row.entry.id);
+        resetDeleteConfirm();
+        showStatus(Component.translatable("dual-coords.screen.deleted", name));
+        refresh();
+    }
+
+    private void resetDeleteConfirm() {
+        deleteConfirmTicks = 0;
+        if (deleteButton != null) {
+            deleteButton.setMessage(Component.translatable("dual-coords.screen.delete"));
         }
     }
 
@@ -132,14 +207,19 @@ public class CoordsScreen extends Screen {
 
     private void showStatus(Component msg) {
         status = msg;
-        statusTicks = 60; // ~3 segundos
+        statusTicks = CONFIRM_TICKS;
     }
 
     @Override
     public void tick() {
         super.tick();
         if (statusTicks > 0 && --statusTicks == 0) status = null;
+        if (deleteConfirmTicks > 0 && --deleteConfirmTicks == 0) resetDeleteConfirm();
     }
+
+    // ------------------------------------------------------------------
+    // Render
+    // ------------------------------------------------------------------
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
@@ -159,7 +239,7 @@ public class CoordsScreen extends Screen {
         }
 
         if (status != null) {
-            g.centeredText(this.font, status, this.width / 2, this.height - 38, 0xFF55FF55);
+            g.centeredText(this.font, status, this.width / 2, this.height - 64, 0xFF55FF55);
         }
     }
 
@@ -221,18 +301,19 @@ public class CoordsScreen extends Screen {
         }
 
         void setEntries(List<CoordEntry> entries) {
-            replaceEntries(entries.stream().map(CoordRow::new).toList());
+            replaceEntries(entries.stream().map(e -> new CoordRow(e)).toList());
             setScrollAmount(0);
         }
 
         @Override
         public void setSelected(CoordRow row) {
+            if (row != getSelected()) resetDeleteConfirm();
             super.setSelected(row);
             updateButtons();
         }
     }
 
-    private static class CoordRow extends ObjectSelectionList.Entry<CoordRow> {
+    private class CoordRow extends ObjectSelectionList.Entry<CoordRow> {
         final CoordEntry entry;
         private final Component line2;
         private final String distance;
@@ -258,6 +339,15 @@ public class CoordsScreen extends Screen {
 
             double d = distanceTo(e);
             this.distance = d < 0 ? "—" : (isCrossDimension(e) ? "≈" : "") + Math.round(d) + " m";
+        }
+
+        @Override
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            if (doubleClick) {
+                openEdit(entry);
+                return true;
+            }
+            return super.mouseClicked(event, doubleClick);
         }
 
         @Override
