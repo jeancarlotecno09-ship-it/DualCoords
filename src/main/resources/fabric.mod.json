@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "dual-coords",
+  "version": "${version}",
+  "name": "Dual Coords",
+  "description": "Send your coordinates to chat with Overworld/Nether conversion, and manage saved locations in a searchable menu.",
+  "authors": [
+    "jeancarlotecno09-ship-it"
+  ],
+  "contact": {
+    "sources": "https://github.com/jeancarlotecno09-ship-it/DualCoords"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/dual-coords/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "com.jeancarlo.dualcoords.DualCoords"
+    ],
+    "client": [
+      "com.jeancarlo.dualcoords.client.DualCoordsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

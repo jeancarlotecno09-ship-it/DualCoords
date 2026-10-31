@@ -1,0 +1,9 @@
+{
+  "key.category.dual-coords.main": "Dual Coords",
+  "key.dual-coords.send_coords": "Send coordinates to chat",
+  "dual-coords.dim.overworld": "Overworld",
+  "dual-coords.dim.nether": "Nether",
+  "dual-coords.dim.end": "The End",
+  "dual-coords.dim.other": "Other dimension",
+  "dual-coords.msg.no_conversion": "(no Overworld/Nether conversion in this dimension)"
+}
