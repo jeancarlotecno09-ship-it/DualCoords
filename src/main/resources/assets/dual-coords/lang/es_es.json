@@ -5,5 +5,15 @@
   "dual-coords.dim.nether": "Nether",
   "dual-coords.dim.end": "El End",
   "dual-coords.dim.other": "Otra dimensión",
-  "dual-coords.msg.no_conversion": "(sin conversión Overworld/Nether en esta dimensión)"
+  "dual-coords.msg.no_conversion": "(sin conversión Overworld/Nether en esta dimensión)",
+  "dual-coords.msg.saved": "Guardado \"%s\"",
+  "dual-coords.msg.name_exists": "Ya existe una ubicación llamada \"%s\"",
+  "dual-coords.msg.not_in_world": "Debes estar en un mundo para hacer eso",
+  "dual-coords.msg.list_header": "Ubicaciones guardadas (%s):",
+  "dual-coords.msg.list_empty": "Aún no hay ubicaciones guardadas en este mundo",
+  "dual-coords.btn.save": "[Guardar]",
+  "dual-coords.btn.copy": "[Copiar]",
+  "dual-coords.hover.save": "Clic para guardar esta ubicación\n(puedes editar el nombre antes de dar Enter)",
+  "dual-coords.hover.copy": "Clic para copiar \"%s\" al portapapeles",
+  "dual-coords.default_name": "Ubicación %s"
 }

@@ -5,5 +5,15 @@
   "dual-coords.dim.nether": "Nether",
   "dual-coords.dim.end": "The End",
   "dual-coords.dim.other": "Other dimension",
-  "dual-coords.msg.no_conversion": "(no Overworld/Nether conversion in this dimension)"
+  "dual-coords.msg.no_conversion": "(no Overworld/Nether conversion in this dimension)",
+  "dual-coords.msg.saved": "Saved \"%s\"",
+  "dual-coords.msg.name_exists": "A location named \"%s\" already exists",
+  "dual-coords.msg.not_in_world": "You must be in a world to do that",
+  "dual-coords.msg.list_header": "Saved locations (%s):",
+  "dual-coords.msg.list_empty": "No saved locations in this world yet",
+  "dual-coords.btn.save": "[Save]",
+  "dual-coords.btn.copy": "[Copy]",
+  "dual-coords.hover.save": "Click to save this location\n(you can edit the name before pressing Enter)",
+  "dual-coords.hover.copy": "Click to copy \"%s\" to clipboard",
+  "dual-coords.default_name": "Location %s"
 }
