@@ -15,6 +15,8 @@ public class CoordEntry {
     public int z;
     public String dimension;
     public long createdAt;
+    /** true si esta coordenada es un portal del Nether (para el detector de enlaces). */
+    public boolean portal;
 
     /** Requerido por Gson. */
     public CoordEntry() {}

@@ -3,7 +3,9 @@ package com.jeancarlo.dualcoords.client.screen;
 import com.jeancarlo.dualcoords.client.ChatReporter;
 import com.jeancarlo.dualcoords.client.CoordStore;
 import com.jeancarlo.dualcoords.client.Dims;
+import com.jeancarlo.dualcoords.client.PortalDetect;
 import com.jeancarlo.dualcoords.data.CoordEntry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -28,6 +30,7 @@ public class EditCoordScreen extends Screen {
     private String ys;
     private String zs;
     private String dimension;
+    private boolean portal;
 
     private EditBox nameBox;
     private EditBox xBox;
@@ -36,7 +39,8 @@ public class EditCoordScreen extends Screen {
     private Button saveButton;
     private Component error;
 
-    private EditCoordScreen(Screen parent, CoordEntry editing, String name, int x, int y, int z, String dimension) {
+    private EditCoordScreen(Screen parent, CoordEntry editing, String name, int x, int y, int z,
+                            String dimension, boolean portal) {
         super(Component.translatable(editing == null ? "dual-coords.edit.title_new" : "dual-coords.edit.title_edit"));
         this.parent = parent;
         this.editing = editing;
@@ -45,30 +49,34 @@ public class EditCoordScreen extends Screen {
         this.ys = String.valueOf(y);
         this.zs = String.valueOf(z);
         this.dimension = dimension;
+        this.portal = portal;
     }
 
-    /** Nuevo: prellenado con la posición y dimensión actuales. */
+    /** Nuevo: prellenado con la posición y dimensión actuales (+ autodetección de portal). */
     public static EditCoordScreen create(Screen parent) {
         Minecraft mc = Minecraft.getInstance();
         int x = 0, y = 64, z = 0;
         String dim = CoordEntry.OVERWORLD;
+        boolean portal = false;
         if (mc.player != null && mc.level != null) {
             BlockPos p = mc.player.blockPosition();
             x = p.getX();
             y = p.getY();
             z = p.getZ();
             dim = Dims.idOf(mc.level.dimension());
+            portal = PortalDetect.isNearPortal(x, y, z);
         }
-        return new EditCoordScreen(parent, null, ChatReporter.nextDefaultName(), x, y, z, dim);
+        return new EditCoordScreen(parent, null, ChatReporter.nextDefaultName(), x, y, z, dim, portal);
     }
 
     /** Editar una entrada existente. */
     public static EditCoordScreen edit(Screen parent, CoordEntry entry) {
-        return new EditCoordScreen(parent, entry, entry.name, entry.x, entry.y, entry.z, entry.dimension);
+        return new EditCoordScreen(parent, entry, entry.name, entry.x, entry.y, entry.z,
+                entry.dimension, entry.portal);
     }
 
     private int top() {
-        return this.height / 2 - 70;
+        return this.height / 2 - 80;
     }
 
     @Override
@@ -88,13 +96,19 @@ public class EditCoordScreen extends Screen {
                 })
                 .bounds(fx, top + 96, FIELD_W, 20).build());
 
+        addRenderableWidget(Button.builder(portalLabel(), b -> {
+                    portal = !portal;
+                    b.setMessage(portalLabel());
+                })
+                .bounds(fx, top + 120, FIELD_W, 20).build());
+
         saveButton = addRenderableWidget(Button.builder(
                         Component.translatable("dual-coords.edit.save"), b -> save())
-                .bounds(cx - 102, top + 130, 100, 20).build());
+                .bounds(cx - 102, top + 154, 100, 20).build());
 
         addRenderableWidget(Button.builder(
                         Component.translatable("dual-coords.edit.cancel"), b -> onClose())
-                .bounds(cx + 2, top + 130, 100, 20).build());
+                .bounds(cx + 2, top + 154, 100, 20).build());
 
         setInitialFocus(nameBox);
         validate();
@@ -112,11 +126,17 @@ public class EditCoordScreen extends Screen {
     }
 
     // ------------------------------------------------------------------
-    // Dimensión
+    // Dimensión / Portal
     // ------------------------------------------------------------------
 
     private Component dimLabel() {
         return Component.translatable(Dims.labelKey(dimension)).withStyle(Dims.color(dimension));
+    }
+
+    private Component portalLabel() {
+        return portal
+                ? Component.translatable("dual-coords.edit.portal.yes").withStyle(ChatFormatting.LIGHT_PURPLE)
+                : Component.translatable("dual-coords.edit.portal.no").withStyle(ChatFormatting.GRAY);
     }
 
     private static String nextDim(String current) {
@@ -182,9 +202,12 @@ public class EditCoordScreen extends Screen {
             editing.y = y;
             editing.z = z;
             editing.dimension = dimension;
+            editing.portal = portal;
             CoordStore.markDirty();
         } else {
-            CoordStore.add(new CoordEntry(n, x, y, z, dimension));
+            CoordEntry e = new CoordEntry(n, x, y, z, dimension);
+            e.portal = portal;
+            CoordStore.add(e);
         }
         onClose();
     }
@@ -209,9 +232,10 @@ public class EditCoordScreen extends Screen {
         g.text(this.font, "Y", lx, top + 53, labelColor, true);
         g.text(this.font, "Z", lx, top + 77, labelColor, true);
         g.text(this.font, Component.translatable("dual-coords.edit.dimension"), lx, top + 102, labelColor, true);
+        g.text(this.font, Component.translatable("dual-coords.edit.portal"), lx, top + 126, labelColor, true);
 
         if (error != null) {
-            g.centeredText(this.font, error, cx, top + 158, INVALID_COLOR);
+            g.centeredText(this.font, error, cx, top + 182, INVALID_COLOR);
         }
     }
 

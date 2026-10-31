@@ -4,6 +4,7 @@ import com.jeancarlo.dualcoords.client.CoordStore;
 import com.jeancarlo.dualcoords.client.Dims;
 import com.jeancarlo.dualcoords.data.CoordEntry;
 import com.jeancarlo.dualcoords.util.CoordMath;
+import com.jeancarlo.dualcoords.util.PortalLinker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -16,9 +17,11 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class CoordsScreen extends Screen {
 
@@ -46,6 +49,7 @@ public class CoordsScreen extends Screen {
     private String query = "";
     private EditBox search;
     private CoordList list;
+    private Map<String, PortalLinker.Result> portalInfo = Map.of();
 
     private Button newButton;
     private Button editButton;
@@ -79,7 +83,7 @@ public class CoordsScreen extends Screen {
         list = new CoordList(this.minecraft, this.width, this.height - TOP - BOTTOM_MARGIN, TOP, ROW_HEIGHT);
         addRenderableWidget(list);
 
-        // --- Botones: fila 1 (CRUD) ---
+        // --- Botones ---
         int x0 = this.width / 2 - 154;
         int y1 = this.height - 52;
         int y2 = this.height - 28;
@@ -96,7 +100,6 @@ public class CoordsScreen extends Screen {
                         Component.translatable("dual-coords.screen.delete"), b -> deleteSelected())
                 .bounds(x0 + 208, y1, 100, 20).build());
 
-        // --- Botones: fila 2 ---
         copyButton = addRenderableWidget(Button.builder(
                         Component.translatable("dual-coords.screen.copy"), b -> copySelected())
                 .bounds(x0, y2, 100, 20).build());
@@ -123,6 +126,9 @@ public class CoordsScreen extends Screen {
 
     private void refresh() {
         if (list == null) return;
+        // El análisis usa TODAS las entradas (no solo las filtradas)
+        portalInfo = PortalLinker.analyze(CoordStore.all());
+
         String q = query.trim().toLowerCase(Locale.ROOT);
         List<CoordEntry> filtered = CoordStore.all().stream()
                 .filter(e -> q.isEmpty() || e.name.toLowerCase(Locale.ROOT).contains(q))
@@ -174,7 +180,6 @@ public class CoordsScreen extends Screen {
         CoordRow row = list.getSelected();
         if (row == null) return;
 
-        // Primer clic: armar confirmación
         if (deleteConfirmTicks <= 0) {
             deleteConfirmTicks = CONFIRM_TICKS;
             deleteButton.setMessage(Component.translatable("dual-coords.screen.delete_confirm")
@@ -182,7 +187,6 @@ public class CoordsScreen extends Screen {
             return;
         }
 
-        // Segundo clic: borrar
         String name = row.entry.name;
         CoordStore.remove(row.entry.id);
         resetDeleteConfirm();
@@ -249,8 +253,16 @@ public class CoordsScreen extends Screen {
     }
 
     // ------------------------------------------------------------------
-    // Distancia
+    // Utilidades
     // ------------------------------------------------------------------
+
+    private static String fmt(int x, int y, int z) {
+        return x + ", " + y + ", " + z;
+    }
+
+    private static Component dimName(String dimId) {
+        return Component.translatable(Dims.labelKey(dimId)).withStyle(Dims.color(dimId));
+    }
 
     private static boolean isCrossDimension(CoordEntry e) {
         Minecraft mc = Minecraft.getInstance();
@@ -301,7 +313,7 @@ public class CoordsScreen extends Screen {
         }
 
         void setEntries(List<CoordEntry> entries) {
-            replaceEntries(entries.stream().map(e -> new CoordRow(e)).toList());
+            replaceEntries(entries.stream().map(e -> new CoordRow(e, portalInfo.get(e.id))).toList());
             setScrollAmount(0);
         }
 
@@ -317,28 +329,79 @@ public class CoordsScreen extends Screen {
         final CoordEntry entry;
         private final Component line2;
         private final String distance;
+        private final Component portalStatus;          // null si no es portal
+        private final List<Component> portalTooltip;   // null si no es portal
 
-        CoordRow(CoordEntry e) {
+        CoordRow(CoordEntry e, PortalLinker.Result portal) {
             this.entry = e;
 
-            MutableComponent l2 = Component.translatable(Dims.labelKey(e.dimension)).withStyle(Dims.color(e.dimension))
-                    .append(Component.literal(": " + e.x + ", " + e.y + ", " + e.z).withStyle(ChatFormatting.GRAY));
+            // --- Línea 2: dimensión + coords + conversión ---
+            MutableComponent l2 = dimName(e.dimension)
+                    .copy()
+                    .append(Component.literal(": " + fmt(e.x, e.y, e.z)).withStyle(ChatFormatting.GRAY));
 
             if (CoordEntry.OVERWORLD.equals(e.dimension)) {
                 l2.append(Component.literal("  → ").withStyle(ChatFormatting.DARK_GRAY))
                   .append(Component.translatable("dual-coords.dim.nether").withStyle(ChatFormatting.DARK_RED))
-                  .append(Component.literal(": " + CoordMath.toNether(e.x) + ", " + e.y + ", " + CoordMath.toNether(e.z))
+                  .append(Component.literal(": " + fmt(CoordMath.toNether(e.x), e.y, CoordMath.toNether(e.z)))
                           .withStyle(ChatFormatting.DARK_GRAY));
             } else if (CoordEntry.NETHER.equals(e.dimension)) {
                 l2.append(Component.literal("  → ").withStyle(ChatFormatting.DARK_GRAY))
                   .append(Component.translatable("dual-coords.dim.overworld").withStyle(ChatFormatting.DARK_GREEN))
-                  .append(Component.literal(": " + CoordMath.toOverworld(e.x) + ", " + e.y + ", " + CoordMath.toOverworld(e.z))
+                  .append(Component.literal(": " + fmt(CoordMath.toOverworld(e.x), e.y, CoordMath.toOverworld(e.z)))
                           .withStyle(ChatFormatting.DARK_GRAY));
             }
             this.line2 = l2;
 
+            // --- Distancia ---
             double d = distanceTo(e);
             this.distance = d < 0 ? "—" : (isCrossDimension(e) ? "≈" : "") + Math.round(d) + " m";
+
+            // --- Portal ---
+            if (portal == null) {
+                this.portalStatus = null;
+                this.portalTooltip = null;
+            } else {
+                List<Component> tip = new ArrayList<>();
+                String target = fmt(portal.targetX(), portal.targetY(), portal.targetZ());
+                Component targetDim = dimName(portal.targetDim());
+
+                switch (portal.status()) {
+                    case LINKED -> {
+                        this.portalStatus = Component.literal("✔ ⇄ " + portal.link().name).withStyle(ChatFormatting.GREEN);
+                        tip.add(Component.translatable("dual-coords.portal.tip.linked", portal.link().name)
+                                .withStyle(ChatFormatting.GREEN));
+                        tip.add(Component.translatable("dual-coords.portal.tip.arrives", target, targetDim)
+                                .withStyle(ChatFormatting.GRAY));
+                    }
+                    case CONFLICT -> {
+                        this.portalStatus = Component.literal("⚠ → " + portal.link().name).withStyle(ChatFormatting.GOLD);
+                        tip.add(Component.translatable("dual-coords.portal.tip.goes_to", portal.link().name)
+                                .withStyle(ChatFormatting.GOLD));
+                        if (portal.linkBack() != null) {
+                            tip.add(Component.translatable("dual-coords.portal.tip.returns_other",
+                                    portal.link().name, portal.linkBack().name).withStyle(ChatFormatting.GRAY));
+                        } else {
+                            tip.add(Component.translatable("dual-coords.portal.tip.returns_none",
+                                    portal.link().name).withStyle(ChatFormatting.GRAY));
+                        }
+                        tip.add(Component.translatable("dual-coords.portal.tip.fix", target, targetDim)
+                                .withStyle(ChatFormatting.YELLOW));
+                    }
+                    default -> { // NO_PARTNER
+                        this.portalStatus = Component.literal("✚ ")
+                                .append(Component.translatable("dual-coords.portal.no_partner"))
+                                .withStyle(ChatFormatting.GRAY);
+                        tip.add(Component.translatable("dual-coords.portal.tip.none_in_range", portal.radius())
+                                .withStyle(ChatFormatting.GRAY));
+                        tip.add(Component.translatable("dual-coords.portal.tip.will_create", target, targetDim)
+                                .withStyle(ChatFormatting.GRAY));
+                        tip.add(Component.translatable("dual-coords.portal.tip.build_here")
+                                .withStyle(ChatFormatting.YELLOW));
+                    }
+                }
+                this.portalTooltip = tip;
+            }
         }
 
         @Override
@@ -357,8 +420,15 @@ public class CoordsScreen extends Screen {
             int y = getContentY();
 
             g.text(font, entry.name, x, y + 1, 0xFFFFFFFF, true);
+            if (portalStatus != null) {
+                g.text(font, portalStatus, x + font.width(entry.name) + 8, y + 1, 0xFFFFFFFF, true);
+            }
             g.text(font, distance, getContentRight() - font.width(distance), y + 1, 0xFFAAAAAA, true);
             g.text(font, line2, x, y + 12, 0xFFFFFFFF, true);
+
+            if (hovered && portalTooltip != null) {
+                g.setComponentTooltipForNextFrame(font, portalTooltip, mouseX, mouseY);
+            }
         }
 
         @Override

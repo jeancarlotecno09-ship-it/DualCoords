@@ -40,5 +40,19 @@
   "dual-coords.edit.save": "Guardar",
   "dual-coords.edit.cancel": "Cancelar",
   "dual-coords.edit.error.name_empty": "El nombre no puede estar vacío",
-  "dual-coords.edit.error.number": "X, Y y Z deben ser números enteros"
+  "dual-coords.edit.error.number": "X, Y y Z deben ser números enteros",
+  "dual-coords.msg.saved_portal": "Guardado \"%s\" (portal detectado)",
+  "dual-coords.edit.portal": "Portal",
+  "dual-coords.edit.portal.yes": "Sí",
+  "dual-coords.edit.portal.no": "No",
+  "dual-coords.portal.no_partner": "sin pareja",
+  "dual-coords.portal.tip.linked": "Enlaza con \"%s\" y ese regresa aquí",
+  "dual-coords.portal.tip.arrives": "Llega a: %s (%s)",
+  "dual-coords.portal.tip.goes_to": "Va a \"%s\"...",
+  "dual-coords.portal.tip.returns_other": "...pero \"%s\" regresa a \"%s\"",
+  "dual-coords.portal.tip.returns_none": "...pero \"%s\" no regresa a ningún portal guardado",
+  "dual-coords.portal.tip.fix": "Para un enlace exacto, construye el portal en: %s (%s)",
+  "dual-coords.portal.tip.none_in_range": "No hay portal guardado a ±%s bloques del punto de llegada",
+  "dual-coords.portal.tip.will_create": "El juego creará un portal nuevo cerca de: %s (%s)",
+  "dual-coords.portal.tip.build_here": "Construye tu portal ahí para un enlace exacto"
 }

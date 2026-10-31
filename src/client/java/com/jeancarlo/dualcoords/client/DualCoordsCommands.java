@@ -60,10 +60,13 @@ public final class DualCoordsCommands {
             return 0;
         }
         String dim = Dims.idOf(mc.level.dimension());
-        CoordStore.add(new CoordEntry(name, x, y, z, dim));
+        CoordEntry entry = new CoordEntry(name, x, y, z, dim);
+        entry.portal = PortalDetect.isNearPortal(x, y, z);
+        CoordStore.add(entry);
 
+        String key = entry.portal ? "dual-coords.msg.saved_portal" : "dual-coords.msg.saved";
         src.sendFeedback(Component.literal("[Dual Coords] ").withStyle(ChatFormatting.GOLD)
-                .append(Component.translatable("dual-coords.msg.saved", name).withStyle(ChatFormatting.GREEN)));
+                .append(Component.translatable(key, name).withStyle(ChatFormatting.GREEN)));
         return 1;
     }
 

@@ -40,5 +40,19 @@
   "dual-coords.edit.save": "Save",
   "dual-coords.edit.cancel": "Cancel",
   "dual-coords.edit.error.name_empty": "Name can't be empty",
-  "dual-coords.edit.error.number": "X, Y and Z must be whole numbers"
+  "dual-coords.edit.error.number": "X, Y and Z must be whole numbers",
+  "dual-coords.msg.saved_portal": "Saved \"%s\" (nether portal detected)",
+  "dual-coords.edit.portal": "Portal",
+  "dual-coords.edit.portal.yes": "Yes",
+  "dual-coords.edit.portal.no": "No",
+  "dual-coords.portal.no_partner": "no partner",
+  "dual-coords.portal.tip.linked": "Links to \"%s\" and it links back here",
+  "dual-coords.portal.tip.arrives": "Arrives at: %s (%s)",
+  "dual-coords.portal.tip.goes_to": "Goes to \"%s\"...",
+  "dual-coords.portal.tip.returns_other": "...but \"%s\" leads back to \"%s\"",
+  "dual-coords.portal.tip.returns_none": "...but \"%s\" does not lead back to any saved portal",
+  "dual-coords.portal.tip.fix": "For an exact link, build the portal at: %s (%s)",
+  "dual-coords.portal.tip.none_in_range": "No saved portal within ±%s blocks of the arrival point",
+  "dual-coords.portal.tip.will_create": "The game will create a new portal near: %s (%s)",
+  "dual-coords.portal.tip.build_here": "Build your portal there for an exact link"
 }
