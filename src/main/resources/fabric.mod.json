@@ -3,7 +3,7 @@
   "id": "dual-coords",
   "version": "${version}",
   "name": "Dual Coords",
-  "description": "Send your coordinates to chat with Overworld/Nether conversion, and manage saved locations in a searchable menu.",
+  "description": "Send your coordinates to chat with Overworld/Nether conversion, manage saved locations in a searchable menu, and check how your nether portals will link.",
   "authors": [
     "jeancarlotecno09-ship-it"
   ],

@@ -2,6 +2,7 @@ package com.jeancarlo.dualcoords.client.screen;
 
 import com.jeancarlo.dualcoords.client.CoordStore;
 import com.jeancarlo.dualcoords.client.Dims;
+import com.jeancarlo.dualcoords.client.TextUtil;
 import com.jeancarlo.dualcoords.data.CoordEntry;
 import com.jeancarlo.dualcoords.util.CoordMath;
 import com.jeancarlo.dualcoords.util.PortalLinker;
@@ -368,14 +369,14 @@ public class CoordsScreen extends Screen {
 
                 switch (portal.status()) {
                     case LINKED -> {
-                        this.portalStatus = Component.literal("✔ ⇄ " + portal.link().name).withStyle(ChatFormatting.GREEN);
+                        this.portalStatus = Component.literal("✔ ⇄ " + TextUtil.shortName(portal.link().name, 18)).withStyle(ChatFormatting.GREEN);
                         tip.add(Component.translatable("dual-coords.portal.tip.linked", portal.link().name)
                                 .withStyle(ChatFormatting.GREEN));
                         tip.add(Component.translatable("dual-coords.portal.tip.arrives", target, targetDim)
                                 .withStyle(ChatFormatting.GRAY));
                     }
                     case CONFLICT -> {
-                        this.portalStatus = Component.literal("⚠ → " + portal.link().name).withStyle(ChatFormatting.GOLD);
+                        this.portalStatus = Component.literal("⚠ → " + TextUtil.shortName(portal.link().name, 18)).withStyle(ChatFormatting.GOLD);
                         tip.add(Component.translatable("dual-coords.portal.tip.goes_to", portal.link().name)
                                 .withStyle(ChatFormatting.GOLD));
                         if (portal.linkBack() != null) {
@@ -419,9 +420,12 @@ public class CoordsScreen extends Screen {
             int x = getContentX();
             int y = getContentY();
 
-            g.text(font, entry.name, x, y + 1, 0xFFFFFFFF, true);
+            int statusW = portalStatus != null ? font.width(portalStatus) + 8 : 0;
+            int nameMax = Math.max(40, getContentRight() - font.width(distance) - 12 - x - statusW);
+            String shown = TextUtil.ellipsize(font, entry.name, nameMax);
+            g.text(font, shown, x, y + 1, 0xFFFFFFFF, true);
             if (portalStatus != null) {
-                g.text(font, portalStatus, x + font.width(entry.name) + 8, y + 1, 0xFFFFFFFF, true);
+                g.text(font, portalStatus, x + font.width(shown) + 8, y + 1, 0xFFFFFFFF, true);
             }
             g.text(font, distance, getContentRight() - font.width(distance), y + 1, 0xFFAAAAAA, true);
             g.text(font, line2, x, y + 12, 0xFFFFFFFF, true);
