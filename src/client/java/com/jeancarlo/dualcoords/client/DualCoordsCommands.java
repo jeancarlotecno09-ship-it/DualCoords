@@ -1,8 +1,8 @@
 package com.jeancarlo.dualcoords.client;
 
 import com.jeancarlo.dualcoords.data.CoordEntry;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -21,25 +21,25 @@ public final class DualCoordsCommands {
                 dispatcher.register(ClientCommands.literal("dualcoords")
                         // /dualcoords save <nombre>  -> posición actual
                         .then(ClientCommands.literal("save")
-                                .then(ClientCommands.argument("name", StringArgumentType.greedyString())
+                                .then(ClientCommands.argument("name", StringArgument.greedyString())
                                         .executes(ctx -> {
                                             Minecraft mc = Minecraft.getInstance();
                                             if (mc.player == null) return notInWorld(ctx.getSource());
                                             BlockPos p = mc.player.blockPosition();
-                                            return saveAt(ctx.getSource(), StringArgumentType.getString(ctx, "name"),
+                                            return saveAt(ctx.getSource(), StringArgument.getString(ctx, "name"),
                                                     p.getX(), p.getY(), p.getZ());
                                         })))
                         // /dualcoords add <x> <y> <z> <nombre>  -> coordenadas dadas, dimensión actual
                         .then(ClientCommands.literal("add")
-                                .then(ClientCommands.argument("x", IntegerArgumentType.integer())
-                                        .then(ClientCommands.argument("y", IntegerArgumentType.integer())
-                                                .then(ClientCommands.argument("z", IntegerArgumentType.integer())
-                                                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
+                                .then(ClientCommands.argument("x", IntegerArgument.integer())
+                                        .then(ClientCommands.argument("y", IntegerArgument.integer())
+                                                .then(ClientCommands.argument("z", IntegerArgument.integer())
+                                                        .then(ClientCommands.argument("name", StringArgument.greedyString())
                                                                 .executes(ctx -> saveAt(ctx.getSource(),
-                                                                        StringArgumentType.getString(ctx, "name"),
-                                                                        IntegerArgumentType.getInteger(ctx, "x"),
-                                                                        IntegerArgumentType.getInteger(ctx, "y"),
-                                                                        IntegerArgumentType.getInteger(ctx, "z"))))))))
+                                                                        StringArgument.getString(ctx, "name"),
+                                                                        IntegerArgument.getInteger(ctx, "x"),
+                                                                        IntegerArgument.getInteger(ctx, "y"),
+                                                                        IntegerArgument.getInteger(ctx, "z"))))))))
                         // /dualcoords list
                         .then(ClientCommands.literal("list")
                                 .executes(ctx -> list(ctx.getSource())))));

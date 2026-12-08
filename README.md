@@ -82,7 +82,7 @@ Plain JSON: easy to back up, edit or share.
 
 | Dependency | |
 |---|---|
-| Minecraft | 26.3 (26.2 and 26.1 coming soon) |
+| Minecraft | 26.4, 26.3 (26.2 and 26.1 coming soon) |
 | Fabric Loader | 0.20.1+ |
 | Fabric API | Required |
 | Mod Menu | Optional (adds a button to open the menu) |

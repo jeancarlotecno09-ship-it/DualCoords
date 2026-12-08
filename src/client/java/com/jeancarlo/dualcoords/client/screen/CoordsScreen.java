@@ -227,8 +227,8 @@ public class CoordsScreen extends Screen {
     // ------------------------------------------------------------------
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
 
         g.centeredText(this.font, this.title, this.width / 2, 8, 0xFFFFFFFF);
 
@@ -415,7 +415,7 @@ public class CoordsScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor g, boolean hovered) {
             Font font = Minecraft.getInstance().font;
             int x = getContentX();
             int y = getContentY();
@@ -431,7 +431,7 @@ public class CoordsScreen extends Screen {
             g.text(font, line2, x, y + 12, 0xFFFFFFFF, true);
 
             if (hovered && portalTooltip != null) {
-                g.setComponentTooltipForNextFrame(font, portalTooltip, mouseX, mouseY);
+                g.setComponentTooltipForNextFrame(font, portalTooltip, g.mouseX(), g.mouseY());
             }
         }
 

@@ -217,8 +217,8 @@ public class EditCoordScreen extends Screen {
     // ------------------------------------------------------------------
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
 
         int cx = this.width / 2;
         int top = top();
